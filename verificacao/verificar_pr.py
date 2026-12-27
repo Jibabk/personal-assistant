@@ -87,7 +87,7 @@ def conferir_verificacoes(pr: PullRequest, exigidas: set[str]) -> list[str]:
 def ler_cenarios(corpo: str) -> list[list[str]]:
     """Lê as linhas da tabela: cenário, tipo, teste e resultado."""
     secao = ler_secao(corpo, "Cenários e testes")
-    linhas = [linha for linha in secao.splitlines() if linha.startswith("|")]
+    linhas = [linha.strip() for linha in secao.splitlines() if "|" in linha]
     sem_titulos = linhas[2:]
     return [[c.strip() for c in linha.split("|")[1:-1]] for linha in sem_titulos]
 

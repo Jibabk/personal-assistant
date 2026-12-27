@@ -107,6 +107,12 @@ def test_hook_responde_ao_claude_code(comando, saida):
         ("git push origin 2>&1 | tail -3", "dev", True),
         ("git checkout -b feat/x && git push -u origin HEAD", "dev", False),
         ("git switch -c feat/x origin/dev && git push", "dev", False),
+        ("git checkout README.md && git push", "dev", True),
+        ("git checkout . && git push", "dev", True),
+        ("git checkout feat/x && git push", "dev", False),
+        ("git checkout dev api.py && git push", "feat/x", False),
+        ("git checkout dev && git pull && git checkout - && git push", "feat/x", False),
+        ("git switch dev && git switch - && git push", "feat/x", False),
         ("git checkout dev -- docs/guia.md && git push", "feat/x", False),
     ],
 )

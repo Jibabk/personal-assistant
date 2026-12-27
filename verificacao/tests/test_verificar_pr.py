@@ -188,6 +188,7 @@ def test_execucao_mais_recente_prevalece():
         "| Outro | bloqueado | `t` | Falhou |",
         "| Outro | **Bloqueado** | `t` | Falhou |",
         "| Outro | | `t` | Falhou |",
+        " | Outro | Feliz | `t` | Falhou |",
         "| Outro | Feliz | `t` | Aprovado, 1 falha |",
         "| Outro | Feliz | | Aprovado |",
     ],

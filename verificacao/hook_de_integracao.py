@@ -20,6 +20,7 @@ SEPARADORES = "();<>|&\n"
 ANTES_DO_COMANDO = re.compile(
     r"if|then|do|else|elif|while|!|\{|time|env|nohup|sudo|timeout|\d+[smh]?|\w+=.*"
 )
+NOME_DE_BRANCH = re.compile(r"-|dev|main|producao|(feat|fix|docs|test|chore)/.+")
 CRIAM_BRANCH = {"-b", "-B", "-c", "-C", "--create"}
 OPCOES_COM_VALOR = {"-C", "-c", "-R", "--repo"}
 
@@ -97,14 +98,20 @@ def integra_pull_request(comando: list[str]) -> bool:
 
 
 def ler_troca_de_branch(comando: list[str]) -> str | None:
-    """Devolve a branch para a qual um checkout ou switch vai mudar."""
+    """Devolve a branch de destino, "-" para a anterior, ou None se não há troca."""
     acao = next((p for p in comando if p in {"checkout", "switch"}), None)
     if comando[0] != "git" or acao is None or "--" in comando:
         return None
     argumentos = comando[comando.index(acao) + 1 :]
     criada = [b for a, b in pairwise(argumentos) if a in CRIAM_BRANCH]
-    existentes = [a for a in argumentos if not a.startswith("-")]
-    return next(iter(criada + existentes), None)
+    if criada:
+        return criada[0]
+    alvos = [a for a in argumentos if a == "-" or not a.startswith("-")]
+    if len(alvos) != 1:
+        return None
+    # "git checkout nome" também restaura arquivos.
+    e_branch = acao == "switch" or NOME_DE_BRANCH.fullmatch(alvos[0])
+    return alvos[0] if e_branch else None
 
 
 def encontrar_bloqueio(
@@ -112,12 +119,17 @@ def encontrar_bloqueio(
 ) -> str | None:
     if ferramenta != "Bash":
         return USE_O_VERIFICADOR
+    anterior = branch_atual
     for comando in dividir_em_comandos(entrada.get("command", "")):
         if integra_pull_request(comando):
             return USE_O_VERIFICADOR
         if envia_para_branch_protegida(comando, branch_atual):
             return USE_UM_PR
-        branch_atual = ler_troca_de_branch(comando) or branch_atual
+        destino = ler_troca_de_branch(comando)
+        if destino == "-":
+            branch_atual, anterior = anterior, branch_atual
+        elif destino:
+            branch_atual, anterior = destino, branch_atual
     return None
 
 
