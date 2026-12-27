@@ -31,10 +31,22 @@ def pasta_de_log(tmp_path):
 
 
 @pytest.fixture
-def endereco_da_api(pasta_de_log):
+def execucoes():
+    """Guarda o conteúdo de cada pedido que chegou a ser executado."""
+    return []
+
+
+@pytest.fixture
+def endereco_da_api(pasta_de_log, execucoes):
     """Inicia a API de verdade em uma porta livre e devolve o endereço usado."""
     configurar_log(pasta_de_log)
     aplicacao = criar_aplicacao()
+
+    async def executar(pedido: Request):
+        execucoes.append(await pedido.body())
+        return "executado"
+
+    aplicacao.api_route("/executar", methods=["GET", "POST"])(executar)
     aplicacao.post("/falhar/{item}")(falhar_com_o_conteudo)
     servidor = criar_servidor(aplicacao, porta=0)
     processo = threading.Thread(target=servidor.run, daemon=True)

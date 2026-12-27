@@ -6,6 +6,7 @@ from fastapi import FastAPI
 from pydantic import BaseModel
 
 from assistente.pedidos import RegistroDePedidos
+from assistente.protecoes import Protecoes
 from assistente.registro import registrar
 
 
@@ -32,6 +33,7 @@ def criar_aplicacao() -> FastAPI:
         redoc_url=None,
         lifespan=registrar_inicio_e_parada,
     )
-    aplicacao.add_middleware(RegistroDePedidos)
+    aplicacao.add_middleware(Protecoes)
+    aplicacao.add_middleware(RegistroDePedidos)  # o último envolve os demais
     aplicacao.get("/estado")(consultar_estado)
     return aplicacao

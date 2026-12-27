@@ -57,7 +57,13 @@ O log responde o que aconteceu, quando e com qual resultado.
 
 ## Segurança
 
-- A API atende somente em `127.0.0.1` e confere a origem de cada pedido.
+- A API atende somente em `127.0.0.1`.
+- Pedidos de outros sites ou com nome de servidor desconhecido são recusados. Um
+  link em outro site pode abrir a tela inicial, mas não consultar a API.
+- Consultas (`GET`) nunca alteram dados, porque alguns navegadores não informam a
+  origem delas.
+- O conteúdo de um pedido pode ter até 64 KB. O limite só muda com uma nova
+  especificação, por exemplo para receber arquivos.
 - Toda entrada tem tipo, tamanho e valores limitados.
 - Segredos ficam fora do repositório, do banco, do navegador e do log.
 - Login é obrigatório antes de abrir o acesso à rede ou hospedar.
