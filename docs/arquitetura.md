@@ -28,6 +28,7 @@ Nem todos os módulos existem ainda. Cada um chega com a sua mudança no OpenSpe
 | `web/` | Telas em React com TypeScript |
 | `docs/` | Documentação do projeto |
 | `openspec/` | Especificações e mudanças |
+| `verificacao/` | Conferências usadas nos pull requests |
 
 A API entrega a tela pela mesma porta. Assim, há um só programa para iniciar e
 encerrar, e só a própria tela é aceita como origem dos pedidos. A tela consulta o

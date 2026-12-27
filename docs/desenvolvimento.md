@@ -78,6 +78,34 @@ Cada passagem é um PR, sem pular etapas. Correções urgentes seguem o mesmo ca
 São motivos de recusa: requisito sem cenário feliz e bloqueado, teste removido
 ou enfraquecido, código sem mudança aprovada e alteração fora do escopo.
 
+## Verificações no GitHub
+
+Todo PR para `dev`, `main` ou `producao` roda estas verificações, definidas em
+`.github/workflows/`:
+
+| Verificação | Confere |
+| --- | --- |
+| API (Linux e Windows) | Estilo e testes da API |
+| Tela (Linux e Windows) | Testes da tela com navegador |
+| Especificações | OpenSpec e um teste para cada cenário |
+| Fluxo de branches | Origem e destino do PR |
+| Segredos | Chaves e senhas em todo o histórico |
+
+A regra em `.github/regras-de-branch.json` faz as três branches só receberem
+mudanças por PR, com tudo aprovado e sem conversa em aberto, inclusive de
+administradores. O mantenedor a importa em Settings, Rules, Rulesets, na opção
+"Import a ruleset". Alterar o arquivo não altera a regra já importada.
+
+Os cenários de uma mudança em andamento só são cobrados quando todas as tarefas
+dela estão prontas. Os das especificações atuais são cobrados sempre.
+
+Para rodar as conferências na raiz do repositório:
+
+```
+uv run --project api python verificacao/cenarios.py
+uv run --project api pytest verificacao
+```
+
 ## Autonomia da IA
 
 | Pode sozinha | Precisa perguntar | Nunca |
