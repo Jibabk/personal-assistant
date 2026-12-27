@@ -90,9 +90,10 @@ Todo PR para `dev`, `main` ou `producao` roda estas verificações, definidas em
 | Especificações e fluxo | Fluxo de branches, OpenSpec e um teste para cada cenário |
 | Segredos | Chaves e senhas em todo o histórico |
 
-As três branches só recebem mudanças por PR com tudo aprovado e sem conversa em
-aberto. A regra vale também para administradores. Uma cópia dela está em
-`.github/regras-de-branch.json`; alterar o arquivo não altera a regra no GitHub.
+A regra em `.github/regras-de-branch.json` faz as três branches só receberem
+mudanças por PR, com tudo aprovado e sem conversa em aberto, inclusive de
+administradores. O mantenedor a importa em Settings, Rules, Rulesets, na opção
+"Import a ruleset". Alterar o arquivo não altera a regra já importada.
 
 Os cenários de uma mudança em andamento só são cobrados quando todas as tarefas
 dela estão prontas. Os das especificações atuais são cobrados sempre.
