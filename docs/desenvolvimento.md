@@ -82,6 +82,6 @@ ou enfraquecido, código sem mudança aprovada e alteração fora do escopo.
 cenários com teste, verificações aprovadas na versão mais recente, provas no PR
 e revisão por uma sessão nova sem problema em aberto.
 
-**Durante a fundação local**, o mantenedor aprova cada integração. A autonomia
-para integrar começa quando o verificador de PR barrar os erros propositais.
+**Durante a fundação local**, o mantenedor aprovou as três primeiras integrações
+e, em 27/12/2026, autorizou a IA a seguir integrando em `dev` sem parar a cada etapa.
 PRs de outras pessoas sempre dependem do mantenedor.

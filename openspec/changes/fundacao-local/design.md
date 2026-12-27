@@ -26,7 +26,7 @@ desenvolvido pela IA e pelo mantenedor, que usa Windows.
   aprovação registrada, mas não prova quem a escreveu.
 - O hook local não vale para integrações feitas pelo site. Por isso, as regras
   essenciais também ficam na proteção de branch.
-- Até a tarefa 7, as verificações estão incompletas. O mantenedor aprova cada integração.
+- Até a tarefa 4.2, as verificações estão incompletas. O mantenedor autorizou integrar em `dev` mesmo assim.
 
 ## Migration Plan
 

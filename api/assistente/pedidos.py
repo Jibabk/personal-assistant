@@ -58,6 +58,8 @@ class RegistroDePedidos:
             if resultado["status"] is None:
                 await criar_resposta_de_erro(numero)(scope, receive, enviar)
         finally:
+            if "bloqueio" in scope:
+                resultado["bloqueio"] = scope["bloqueio"]
             duracao_ms = round((time.perf_counter() - inicio) * 1000, 1)
             pedido = descrever_pedido(scope)
             registrar(
