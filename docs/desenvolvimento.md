@@ -117,6 +117,25 @@ uv run --project api pytest verificacao
 cenários com teste, verificações aprovadas na versão mais recente, provas no PR
 e revisão por uma sessão nova sem problema em aberto.
 
+A IA integra somente com o verificador, que confere essas condições no GitHub e
+recusa se faltar alguma:
+
+```
+uv run --project api python verificacao/verificar_pr.py NUMERO --integrar
+```
+
+- A proposta citada no PR (mudança `nome`) precisa estar aprovada em `dev` antes do código.
+- Uma alteração depois da revisão exige nova revisão.
+- De `dev` para `main`, bastam o fluxo, as verificações e as provas, porque o
+  conteúdo já foi conferido.
+- Para `producao`, a IA acrescenta `--producao-confirmada-pelo-mantenedor` somente
+  depois da confirmação.
+
+Um hook do Claude Code, em `.claude/settings.json`, bloqueia o envio direto para as
+três branches e a integração por outro comando. Ele evita enganos, mas um script
+pode contorná-lo. O verificador também não prova quem escreveu a aprovação ou a
+revisão, porque a IA e o mantenedor usam a mesma conta.
+
 **Durante a fundação local**, o mantenedor aprovou as três primeiras integrações
 e, em 27/12/2026, autorizou a IA a seguir integrando em `dev` sem parar a cada etapa.
 PRs de outras pessoas sempre dependem do mantenedor.

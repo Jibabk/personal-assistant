@@ -1,6 +1,6 @@
 ## O que muda
 
-<!-- Mudança do OpenSpec e tarefa. Destino: dev, main ou producao. -->
+<!-- Tarefa X.Y da mudança `nome-da-mudanca`. Destino: dev, main ou producao. -->
 
 ## Cenários e testes
 
@@ -16,5 +16,11 @@
 
 <!-- Evento registrado, ausência de dados proibidos e caminho de volta do banco.
      Escreva "não se aplica" e o motivo quando for o caso. -->
+
+## Revisão
+
+<!-- Preencher depois da revisão por uma sessão nova, uma linha para cada:
+     Versão revisada: commit completo
+     Resultado: sem problema em aberto -->
 
 ## Como desfazer

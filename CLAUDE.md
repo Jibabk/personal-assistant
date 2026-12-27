@@ -14,7 +14,8 @@ Assistente de estudos local: API em Python (`api/`) e telas em React (`web/`).
 - Uma tarefa por vez; o teste vem antes do código.
 - Todo PR prova o caminho feliz e o que deve ser bloqueado.
 - Branches: feat/, fix/ etc. -> dev -> main -> producao, sempre por PR.
-- Integrar em producao exige confirmação do mantenedor.
+- Integrar só com verificacao/verificar_pr.py. Em producao, só com confirmação
+  do mantenedor.
 
 # Comandos
 - Especificações: openspec validate --all --strict
