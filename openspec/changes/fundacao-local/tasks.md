@@ -14,6 +14,6 @@
 
 ## 4. Verificações
 
-- [x] 4.1 Configurar as verificações e a proteção das três branches no GitHub
+- [ ] 4.1 Configurar as verificações e a proteção das três branches no GitHub
 - [x] 4.2 Criar o verificador de pull request e o hook de integração
 - [ ] 4.3 Abrir pull requests com erros propositais e guardar a prova de que foram barrados

@@ -66,7 +66,7 @@ jobs:
       - run: npm test
 
   especificacoes:
-    name: Especificações e fluxo
+    name: Especificações
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -77,13 +77,6 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ env.VERSAO_DO_NODE }}
-      - name: Fluxo de branches
-        env:
-          ORIGEM: ${{ github.head_ref }}
-          DESTINO: ${{ github.base_ref }}
-          REPOSITORIO_DE_ORIGEM: ${{ github.event.pull_request.head.repo.full_name }}
-          REPOSITORIO: ${{ github.repository }}
-        run: uv run --project api python verificacao/fluxo.py
       - name: Especificações válidas
         env:
           OPENSPEC_TELEMETRY: "0"

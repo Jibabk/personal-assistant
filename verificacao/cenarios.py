@@ -12,6 +12,7 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parents[1]
 CENARIO = re.compile(r"^#### Scenario: (.+?)\s*$", re.MULTILINE)
 TESTE_DA_TELA = re.compile(r'^\s*test\("((?:Feliz|Bloqueado): [^"]+)"', re.MULTILINE)
+MARCAS_QUE_DESATIVAM = {"skip", "skipif", "xfail"}
 TAREFA_PENDENTE = re.compile(r"^\s*- \[ \]", re.MULTILINE)
 
 
@@ -30,17 +31,28 @@ def listar_mudancas(raiz: Path) -> list[Path]:
     return [arquivo.parent for arquivo in tarefas]
 
 
+def ler_marcas(funcao: ast.FunctionDef) -> list[tuple[str, list[ast.expr]]]:
+    """Lista nome e argumentos de cada @pytest.mark.nome(...)."""
+    marcas = []
+    for decorador in funcao.decorator_list:
+        alvo = decorador.func if isinstance(decorador, ast.Call) else decorador
+        argumentos = decorador.args if isinstance(decorador, ast.Call) else []
+        if isinstance(alvo, ast.Attribute):
+            marcas.append((alvo.attr, argumentos))
+    return marcas
+
+
 def ler_marcacoes(arquivo: Path) -> set[str]:
-    """Lê os nomes usados em @pytest.mark.cenario("...")."""
-    return {
-        no.args[0].value
-        for no in ast.walk(ast.parse(ler(arquivo)))
-        if isinstance(no, ast.Call)
-        and isinstance(no.func, ast.Attribute)
-        and no.func.attr == "cenario"
-        and no.args
-        and isinstance(no.args[0], ast.Constant)
-    }
+    """Lê os cenários citados pelos testes ativos do arquivo."""
+    nomes = set()
+    for funcao in ast.walk(ast.parse(ler(arquivo))):
+        if not isinstance(funcao, ast.FunctionDef):
+            continue
+        marcas = ler_marcas(funcao)
+        if any(nome in MARCAS_QUE_DESATIVAM for nome, _ in marcas):
+            continue
+        nomes |= {args[0].value for nome, args in marcas if nome == "cenario"}
+    return nomes
 
 
 def ler_testes(raiz: Path) -> set[str]:

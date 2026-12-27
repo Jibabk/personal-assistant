@@ -56,6 +56,16 @@ def test_teste_comentado_nao_conta(raiz):
     assert conferir(raiz) == [f'Cenário sem teste: "{BLOQUEADO}"']
 
 
+@pytest.mark.parametrize("marca", ["skip", "skipif(True)", "xfail"])
+def test_teste_desativado_nao_conta(raiz, marca):
+    escrever_testes(raiz, em_python=[FELIZ, BLOQUEADO])
+    arquivo = raiz / "api/tests/test_exemplo.py"
+    texto = arquivo.read_text(encoding="utf-8")
+    desativado = texto.replace("def test_1", f"@pytest.mark.{marca}\ndef test_1")
+    arquivo.write_text(desativado, encoding="utf-8")
+    assert conferir(raiz) == [f'Cenário sem teste: "{BLOQUEADO}"']
+
+
 def test_teste_com_nome_desconhecido_e_indicado(raiz):
     escrever_testes(raiz, em_python=[FELIZ, BLOQUEADO, "Feliz: inventado"])
     assert conferir(raiz) == ['Teste cita um cenário inexistente: "Feliz: inventado"']
