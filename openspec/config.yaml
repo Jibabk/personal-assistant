@@ -1,0 +1,28 @@
+schema: spec-driven
+
+context: |
+  Language: Português (Brasil)
+  All artifacts must be written in Português (Brasil).
+  Keep OpenSpec structural headings and SHALL/MUST keywords in English.
+
+  Produto e limites: docs/produto.md
+  Arquitetura, log e segurança: docs/arquitetura.md
+  Branches, provas e autonomia: docs/desenvolvimento.md
+  O repositório é público: usar somente dados fictícios.
+skillsScope: project
+
+rules:
+  proposal:
+    - Manter a mudança pequena e listar o que fica fora.
+    - Registrar a situação da aprovação do mantenedor, com a data.
+  specs:
+    - Todo requisito tem ao menos um cenário feliz e um bloqueado.
+    - Nomear cenários com o prefixo "Feliz:" ou "Bloqueado:".
+    - Se não houver o que bloquear, explicar o motivo na proposta.
+    - Cenário bloqueado que envolve dados confirma que nada foi gravado.
+  design:
+    - Descrever efeitos em log, segurança e banco, ou dizer que não há.
+    - Listar cada dependência nova e o motivo, para aprovação.
+  tasks:
+    - Cada tarefa cabe em um PR e escreve o teste antes do código.
+    - A última tarefa reúne as provas do caminho feliz e do bloqueado.

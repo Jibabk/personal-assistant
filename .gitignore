@@ -1,0 +1,21 @@
+# Segredos e dados locais
+.env
+.env.*
+!.env.example
+*.db
+*.sqlite3
+logs/
+
+# Preferências pessoais do Claude Code
+CLAUDE.local.md
+.claude/settings.local.json
+
+# Python
+__pycache__/
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Node
+node_modules/
+dist/
