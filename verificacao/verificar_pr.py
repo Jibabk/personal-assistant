@@ -18,6 +18,7 @@ REGRAS_DE_BRANCH = Path(__file__).parents[1] / ".github/regras-de-branch.json"
 PASTAS_DE_CODIGO = ("api/", "web/", "verificacao/", ".github/", ".claude/")
 MUDANCA_CITADA = re.compile(r"mudança `([a-z0-9-]+)`")
 APROVACAO = re.compile(r"^\*\*Aprovação:\*\* aprovada pelo mantenedor", re.MULTILINE)
+TIPO = re.compile(r"Feliz|Bloqueado")
 COMENTARIO = re.compile(r"<!--.*?-->", re.DOTALL)
 
 
@@ -43,12 +44,20 @@ class PullRequest:
 # Conferências: recebem os dados prontos e devolvem o que falta.
 
 
+def limpar(corpo: str) -> str:
+    """Retira os comentários do modelo, que não são respostas."""
+    return COMENTARIO.sub("", corpo).replace("\r\n", "\n")
+
+
 def ler_secao(corpo: str, titulo: str) -> str:
-    texto = COMENTARIO.sub("", corpo).replace("\r\n", "\n")
-    secao = re.search(
-        rf"^## {titulo}\n(.*?)(?=^## |\Z)", texto, re.DOTALL | re.MULTILINE
-    )
+    busca = re.compile(rf"^## {titulo}\n(.*?)(?=^## |\Z)", re.DOTALL | re.MULTILINE)
+    secao = busca.search(limpar(corpo))
     return secao.group(1).strip() if secao else ""
+
+
+def encontrar_mudanca_citada(corpo: str) -> str | None:
+    citada = MUDANCA_CITADA.search(limpar(corpo))
+    return citada.group(1) if citada else None
 
 
 def conferir_situacao(pr: PullRequest) -> list[str]:
@@ -75,26 +84,37 @@ def conferir_verificacoes(pr: PullRequest, exigidas: set[str]) -> list[str]:
     return erros
 
 
-def tem_cenario_aprovado(corpo: str, tipo: str) -> bool:
+def ler_cenarios(corpo: str) -> list[list[str]]:
+    """Lê as linhas da tabela: cenário, tipo, teste e resultado."""
     linhas = ler_secao(corpo, "Cenários e testes").splitlines()
     tabela = [[c.strip() for c in linha.strip("| ").split("|")] for linha in linhas]
-    return any(
-        len(celulas) >= 4
-        and celulas[1].startswith(tipo)
-        and celulas[2]
-        and celulas[3].startswith("Aprovado")
-        for celulas in tabela
-    )
+    return [celulas for celulas in tabela if TIPO.match("".join(celulas[1:2]))]
+
+
+def esta_aprovado(cenario: list[str]) -> bool:
+    return len(cenario) == 4 and bool(cenario[2]) and cenario[3].startswith("Aprovado")
+
+
+def conferir_cenarios(corpo: str) -> list[str]:
+    cenarios = ler_cenarios(corpo)
+    aprovados = [cenario for cenario in cenarios if esta_aprovado(cenario)]
+    ausentes = [
+        f"Falta um cenário aprovado do tipo {tipo}."
+        for tipo in ("Feliz", "Bloqueado")
+        if not any(cenario[1].startswith(tipo) for cenario in aprovados)
+    ]
+    reprovados = [
+        f'Cenário sem teste aprovado: "{cenario[0]}".'
+        for cenario in cenarios
+        if cenario not in aprovados
+    ]
+    return ausentes + reprovados
 
 
 def conferir_codigo(pr: PullRequest) -> list[str]:
     if not any(arquivo.startswith(PASTAS_DE_CODIGO) for arquivo in pr.arquivos):
         return []
-    erros = [
-        f"Falta um cenário aprovado do tipo {tipo}."
-        for tipo in ("Feliz", "Bloqueado")
-        if not tem_cenario_aprovado(pr.corpo, tipo)
-    ]
+    erros = conferir_cenarios(pr.corpo)
     if not APROVACAO.search(pr.proposta or ""):
         erros.append("O código não cita uma mudança aprovada que já esteja em dev.")
     return erros
@@ -156,10 +176,10 @@ def consultar_paginas(caminho: str, campo: str | None = None) -> list[dict]:
 
 def ler_proposta(corpo: str) -> str | None:
     """Lê a proposta em dev, para a aprovação não vir no próprio PR."""
-    citada = MUDANCA_CITADA.search(corpo)
+    citada = encontrar_mudanca_citada(corpo)
     if citada is None:
         return None
-    caminho = f"openspec/changes/{citada.group(1)}/proposal.md"
+    caminho = f"openspec/changes/{citada}/proposal.md"
     try:
         arquivo = consultar(f"contents/{caminho}?ref=dev")
     except subprocess.CalledProcessError:
@@ -167,11 +187,25 @@ def ler_proposta(corpo: str) -> str | None:
     return base64.b64decode(arquivo["content"]).decode("utf-8")
 
 
+def listar_caminhos(arquivos: list[dict]) -> list[str]:
+    """Inclui o caminho anterior dos arquivos movidos."""
+    campos = ("filename", "previous_filename")
+    return [arquivo[c] for arquivo in arquivos for c in campos if c in arquivo]
+
+
+def resumir_execucoes(execucoes: list[dict]) -> dict[str, str | None]:
+    """Quando uma verificação rodou mais de uma vez, vale a mais recente."""
+    em_ordem = sorted(execucoes, key=lambda e: e["started_at"] or "")
+    return {execucao["name"]: execucao["conclusion"] for execucao in em_ordem}
+
+
 def ler_ultimas_revisoes(numero: int) -> list[str]:
     """Fica com a última posição de cada pessoa. Comentários não mudam a posição."""
     revisoes = consultar_paginas(f"pulls/{numero}/reviews")
     ultimas = {
-        r["user"]["login"]: r["state"] for r in revisoes if r["state"] != "COMMENTED"
+        (r["user"] or {}).get("login"): r["state"]
+        for r in revisoes
+        if r["state"] != "COMMENTED"
     }
     return list(ultimas.values())
 
@@ -193,8 +227,8 @@ def ler_pull_request(numero: int) -> PullRequest:
         aberto=pr["state"] == "open",
         rascunho=pr["draft"],
         sem_conflito=pr["mergeable"],
-        arquivos=[a["filename"] for a in consultar_paginas(f"pulls/{numero}/files")],
-        verificacoes={e["name"]: e["conclusion"] for e in execucoes},
+        arquivos=listar_caminhos(consultar_paginas(f"pulls/{numero}/files")),
+        verificacoes=resumir_execucoes(execucoes),
         revisoes=ler_ultimas_revisoes(numero),
         proposta=ler_proposta(corpo),
     )

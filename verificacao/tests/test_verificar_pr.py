@@ -2,7 +2,14 @@ from dataclasses import replace
 
 import pytest
 
-from verificar_pr import PullRequest, conferir, ler_verificacoes_exigidas
+from verificar_pr import (
+    PullRequest,
+    conferir,
+    encontrar_mudanca_citada,
+    ler_verificacoes_exigidas,
+    listar_caminhos,
+    resumir_execucoes,
+)
 
 EXIGIDAS = {"API", "Segredos"}
 VERSAO = "a" * 40
@@ -26,6 +33,8 @@ Tarefa 1.1 da mudança `exemplo`.
 Versão revisada: {VERSAO}
 Resultado: sem problema em aberto
 """
+
+REPROVADO = "| Prazo repetido | Bloqueado | `test_repete` | Reprovado |\n"
 
 PRONTO = PullRequest(
     autor="mantenedor",
@@ -91,7 +100,7 @@ def test_segredo_encontrado_bloqueia():
             "Falta um cenário aprovado do tipo Bloqueado.",
         ),
         (
-            {"corpo": CORPO.replace("| `test_salva` | Aprovado |", "| | Pendente |")},
+            {"corpo": CORPO.replace("| Feliz |", "| Bloqueado |")},
             "Falta um cenário aprovado do tipo Feliz.",
         ),
         (
@@ -110,6 +119,10 @@ def test_segredo_encontrado_bloqueia():
         (
             {"proposta": None},
             "O código não cita uma mudança aprovada que já esteja em dev.",
+        ),
+        (
+            {"corpo": CORPO.replace("\n## Provas", f"{REPROVADO}\n## Provas")},
+            'Cenário sem teste aprovado: "Prazo repetido".',
         ),
         ({"revisoes": ["CHANGES_REQUESTED"]}, "Uma revisão pediu alterações."),
         ({"sem_conflito": None}, "O GitHub não confirmou a ausência de conflitos."),
@@ -146,4 +159,24 @@ def test_producao_exige_confirmacao_do_mantenedor():
 
 
 def test_verificacoes_exigidas_vem_da_regra_de_branch():
-    assert {"Segredos", "Especificações e fluxo"} <= ler_verificacoes_exigidas()
+    assert {"Segredos", "Fluxo de branches"} <= ler_verificacoes_exigidas()
+
+
+def test_mudanca_citada_ignora_o_comentario_do_modelo():
+    corpo = "<!-- mudança `nome-da-mudanca` -->\nTarefa 1.1 da mudança `exemplo`."
+    assert encontrar_mudanca_citada(corpo) == "exemplo"
+
+
+def test_arquivo_movido_conta_nos_dois_lugares():
+    movido = {"filename": "docs/x.py", "previous_filename": "api/x.py"}
+    assert listar_caminhos([movido]) == ["docs/x.py", "api/x.py"]
+
+
+def test_execucao_mais_recente_prevalece():
+    nova = {
+        "name": "API",
+        "conclusion": "failure",
+        "started_at": "2026-01-02T00:00:00Z",
+    }
+    antiga = {**nova, "conclusion": "success", "started_at": "2026-01-01T00:00:00Z"}
+    assert resumir_execucoes([nova, antiga]) == {"API": "failure"}

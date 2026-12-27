@@ -21,16 +21,36 @@ HOOK = Path(__file__).parents[1] / "hook_de_integracao.py"
         "git -C pasta push --force origin dev",
         "git push origin --delete dev",
         "cd api && git push origin dev",
+        "git push origin +dev",
+        "git push --all origin",
+        "GIT_TRACE=1 git push origin dev",
+        "(git push origin dev)",
+        "if true; then git push origin main; fi",
+        "git push \\\n  origin dev",
+        "echo pronto\ngit push origin dev",
     ],
 )
 def test_envio_direto_e_bloqueado(comando):
-    assert "pull request" in encontrar_bloqueio("Bash", {"command": comando})
+    motivo = encontrar_bloqueio("Bash", {"command": comando}, branch_atual="feat/x")
+    assert "pull request" in motivo
+
+
+@pytest.mark.parametrize(
+    "comando", ["git push", "git push origin", "git push -u origin HEAD"]
+)
+def test_envio_sem_destino_depende_da_branch_atual(comando):
+    entrada = {"command": comando}
+    assert encontrar_bloqueio("Bash", entrada, branch_atual="dev")
+    assert encontrar_bloqueio("Bash", entrada, branch_atual="feat/x") is None
 
 
 @pytest.mark.parametrize(
     "comando",
     [
         "gh pr merge 3 --squash",
+        "gh -R exemplo/projeto pr merge 3",
+        "gh pr -R exemplo/projeto merge 3",
+        "gh api -X PUT repos/exemplo/projeto/pulls/$N/merge",
         "gh api -X PUT repos/exemplo/projeto/pulls/3/merge",
         "gh api -X PUT repos/exemplo/projeto/pulls/3/ccr/auto_merge",
     ],
@@ -47,7 +67,12 @@ def test_integracao_por_outra_ferramenta_e_bloqueada():
     "comando",
     [
         "git push -u origin feat/dev",
-        "git push",
+        "git stash push dev",
+        "git push origin feat/x # depois dev",
+        'git commit -m "docs: explica gh pr merge; git push origin dev"',
+        "grep -rn 'gh pr merge' docs",
+        "gh api repos/exemplo/projeto/pulls/3/merge",
+        "cat <<'FIM' > corpo.md\ngit push origin dev\nFIM\necho pronto",
         "git fetch origin dev",
         "git commit -m 'explica o push em dev'",
         "uv run --project api python verificacao/verificar_pr.py 3 --integrar",

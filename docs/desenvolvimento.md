@@ -126,6 +126,8 @@ recusa se faltar alguma:
 uv run --project api python verificacao/verificar_pr.py NUMERO --integrar
 ```
 
+- Rode a partir de `dev` atualizada, para o PR não ser julgado por regras que ele
+  mesmo alterou.
 - A proposta citada no PR (mudança `nome`) precisa estar aprovada em `dev` antes do código.
 - Uma alteração depois da revisão exige nova revisão.
 - De `dev` para `main`, bastam o fluxo, as verificações e as provas, porque o
