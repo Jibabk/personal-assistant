@@ -31,7 +31,8 @@
           { "context": "API (windows-latest)" },
           { "context": "Tela (ubuntu-latest)" },
           { "context": "Tela (windows-latest)" },
-          { "context": "Especificações e fluxo" },
+          { "context": "Especificações" },
+          { "context": "Fluxo de branches" },
           { "context": "Segredos" }
         ]
       }

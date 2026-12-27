@@ -1,0 +1,26 @@
+name: Fluxo
+
+# Separado das demais porque também roda quando o destino do PR é trocado.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+
+jobs:
+  fluxo:
+    name: Fluxo de branches
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Conferir origem e destino
+        env:
+          ORIGEM: ${{ github.head_ref }}
+          DESTINO: ${{ github.base_ref }}
+          REPOSITORIO_DE_ORIGEM: ${{ github.event.pull_request.head.repo.full_name }}
+          REPOSITORIO: ${{ github.repository }}
+        run: python3 verificacao/fluxo.py
