@@ -1,17 +1,5 @@
-import http.client
-import json
-
 import pytest
-
-
-def pedir(endereco, metodo, caminho):
-    conexao = http.client.HTTPConnection(*endereco, timeout=5)
-    try:
-        conexao.request(metodo, caminho)
-        resposta = conexao.getresponse()
-        return resposta.status, json.loads(resposta.read())
-    finally:
-        conexao.close()
+from pedidos import pedir
 
 
 @pytest.mark.cenario("Feliz: acesso pelo próprio computador")

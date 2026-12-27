@@ -5,7 +5,7 @@
 ## 2. API
 
 - [x] 2.1 Criar a API com a consulta de estado e os testes
-- [ ] 2.2 Acrescentar log e tratamento de erros
+- [x] 2.2 Acrescentar log e tratamento de erros
 - [ ] 2.3 Acrescentar as proteções de acesso, origem e tamanho
 
 ## 3. Tela

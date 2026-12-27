@@ -46,9 +46,14 @@ A fundação não tem banco.
 O log responde o que aconteceu, quando e com qual resultado.
 
 - Uma linha JSON por evento, em arquivo local fora do repositório, por 14 dias.
+- Local no Windows: `%LOCALAPPDATA%\assistente\logs\assistente.log`.
+- Local no Linux e no macOS: `~/.local/state/assistente/logs/assistente.log`.
 - Entram: início e parada, erros, dados recusados, acessos bloqueados e mudanças.
 - Nunca entram: chaves, senhas, sessões, frases digitadas e conteúdo de arquivos.
-- O número da requisição aparece na mensagem de erro, para localizar o evento.
+- O número do pedido aparece na mensagem de erro, para localizar o evento.
+- De um erro, o log guarda o tipo e o caminho no código. O texto do erro fica de
+  fora, porque pode repetir o que o usuário digitou.
+- De um endereço, o log guarda só o modelo da rota, pelo mesmo motivo.
 
 ## Segurança
 

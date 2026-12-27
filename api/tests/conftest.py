@@ -2,7 +2,10 @@ import threading
 import time
 
 import pytest
+from fastapi import Request
 
+from assistente.aplicacao import criar_aplicacao
+from assistente.registro import configurar_log
 from assistente.servidor import criar_servidor
 
 LIMITE_PARA_INICIAR = 10
@@ -16,10 +19,24 @@ def esperar_inicio(servidor, processo):
         time.sleep(0.01)
 
 
+async def falhar_com_o_conteudo(pedido: Request):
+    """Rota só dos testes: o erro carrega o conteúdo recebido."""
+    conteudo = await pedido.body()
+    raise RuntimeError(f"falha proposital com {conteudo.decode()}")
+
+
 @pytest.fixture
-def endereco_da_api():
+def pasta_de_log(tmp_path):
+    return tmp_path / "logs"
+
+
+@pytest.fixture
+def endereco_da_api(pasta_de_log):
     """Inicia a API de verdade em uma porta livre e devolve o endereço usado."""
-    servidor = criar_servidor(porta=0)
+    configurar_log(pasta_de_log)
+    aplicacao = criar_aplicacao()
+    aplicacao.post("/falhar/{item}")(falhar_com_o_conteudo)
+    servidor = criar_servidor(aplicacao, porta=0)
     processo = threading.Thread(target=servidor.run, daemon=True)
     processo.start()
     esperar_inicio(servidor, processo)
