@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|mcp__.*(merge_pull_request|enable_pr_auto_merge).*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "uv run --no-project python \"$CLAUDE_PROJECT_DIR/verificacao/hook_de_integracao.py\"",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}
