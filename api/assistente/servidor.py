@@ -18,6 +18,8 @@ def reservar_porta(porta: int) -> socket.socket:
         tomada.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
     try:
         tomada.bind((ENDERECO_LOCAL, porta))
+        # No Linux, só a partir daqui outra execução encontra a porta ocupada.
+        tomada.listen()
     except OSError:
         tomada.close()
         raise

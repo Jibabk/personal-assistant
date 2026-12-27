@@ -15,10 +15,18 @@ from assistente.servidor import (
 )
 from assistente.tela import FalhaAoPrepararTela, entregar_tela, preparar_tela
 
+MAIOR_PORTA = 65535
+
+
+def ler_porta(texto: str) -> int:
+    if not texto.isdecimal() or int(texto) > MAIOR_PORTA:
+        raise argparse.ArgumentTypeError(f"Use um número de 0 a {MAIOR_PORTA}.")
+    return int(texto)
+
 
 def ler_opcoes(argumentos: list[str] | None) -> argparse.Namespace:
     leitor = argparse.ArgumentParser(prog="assistente")
-    leitor.add_argument("--porta", type=int, default=PORTA_PADRAO)
+    leitor.add_argument("--porta", type=ler_porta, default=PORTA_PADRAO)
     leitor.add_argument("--sem-navegador", action="store_true")
     return leitor.parse_args(argumentos)
 
@@ -33,13 +41,11 @@ def iniciar(tomada: socket, com_navegador: bool) -> None:
     aplicacao = criar_aplicacao()
     entregar_tela(aplicacao, pasta_da_tela)
 
-    tomada.listen()  # o navegador já pode conectar e aguardar a resposta
     endereco = f"http://{ENDERECO_LOCAL}:{tomada.getsockname()[1]}"
     print(f"Assistente em {endereco}. Pressione Ctrl+C para encerrar.", flush=True)
     if com_navegador:
         abrir_navegador(endereco)
-    with suppress(KeyboardInterrupt):  # Ctrl+C é a forma normal de encerrar
-        criar_servidor(aplicacao).run(sockets=[tomada])
+    criar_servidor(aplicacao).run(sockets=[tomada])
 
 
 def main(argumentos: list[str] | None = None) -> None:
@@ -52,7 +58,8 @@ def main(argumentos: list[str] | None = None) -> None:
             "Feche o outro programa ou escolha outra com --porta."
         )
     try:
-        iniciar(tomada, com_navegador=not opcoes.sem_navegador)
+        with suppress(KeyboardInterrupt):  # Ctrl+C é a forma normal de encerrar
+            iniciar(tomada, com_navegador=not opcoes.sem_navegador)
     except FalhaAoPrepararTela as falha:
         sys.exit(str(falha))
     finally:
