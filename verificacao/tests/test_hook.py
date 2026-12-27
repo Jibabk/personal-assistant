@@ -28,6 +28,9 @@ HOOK = Path(__file__).parents[1] / "hook_de_integracao.py"
         "if true; then git push origin main; fi",
         "git push \\\n  origin dev",
         "echo pronto\ngit push origin dev",
+        "# envia\ngit push origin dev",
+        "env A=1 git push origin dev",
+        "timeout 60 git push origin dev",
     ],
 )
 def test_envio_direto_e_bloqueado(comando):
@@ -68,6 +71,7 @@ def test_integracao_por_outra_ferramenta_e_bloqueada():
     [
         "git push -u origin feat/dev",
         "git stash push dev",
+        "git status\n# lista\nls",
         "git push origin feat/x # depois dev",
         'git commit -m "docs: explica gh pr merge; git push origin dev"',
         "grep -rn 'gh pr merge' docs",
@@ -93,3 +97,24 @@ def test_hook_responde_ao_claude_code(comando, saida):
     )
     assert resultado.returncode == saida
     assert bool(resultado.stderr) == (saida == 2)
+
+
+@pytest.mark.parametrize(
+    ("comando", "branch_atual", "bloqueia"),
+    [
+        ("git checkout dev && git merge feat/x && git push", "feat/x", True),
+        ("git switch dev && git push origin HEAD", "feat/x", True),
+        ("git push origin 2>&1 | tail -3", "dev", True),
+        ("git checkout -b feat/x && git push -u origin HEAD", "dev", False),
+        ("git switch -c feat/x origin/dev && git push", "dev", False),
+        ("git checkout dev -- docs/guia.md && git push", "feat/x", False),
+    ],
+)
+def test_troca_de_branch_no_mesmo_comando(comando, branch_atual, bloqueia):
+    motivo = encontrar_bloqueio("Bash", {"command": comando}, branch_atual)
+    assert bool(motivo) == bloqueia
+
+
+def test_falha_do_hook_bloqueia():
+    resultado = subprocess.run([sys.executable, HOOK], input=b"{", capture_output=True)
+    assert resultado.returncode == 2

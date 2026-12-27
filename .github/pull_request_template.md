@@ -4,7 +4,9 @@
 
 ## Cenários e testes
 
-| Cenário | Tipo (feliz ou bloqueado) | Teste | Resultado |
+<!-- Tipo: Feliz ou Bloqueado. Resultado: Aprovado. Toda linha é conferida. -->
+
+| Cenário | Tipo | Teste | Resultado |
 | --- | --- | --- | --- |
 
 ## Provas

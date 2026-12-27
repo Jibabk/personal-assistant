@@ -18,7 +18,7 @@ REGRAS_DE_BRANCH = Path(__file__).parents[1] / ".github/regras-de-branch.json"
 PASTAS_DE_CODIGO = ("api/", "web/", "verificacao/", ".github/", ".claude/")
 MUDANCA_CITADA = re.compile(r"mudança `([a-z0-9-]+)`")
 APROVACAO = re.compile(r"^\*\*Aprovação:\*\* aprovada pelo mantenedor", re.MULTILINE)
-TIPO = re.compile(r"Feliz|Bloqueado")
+TIPOS = ("Feliz", "Bloqueado")
 COMENTARIO = re.compile(r"<!--.*?-->", re.DOTALL)
 
 
@@ -86,13 +86,17 @@ def conferir_verificacoes(pr: PullRequest, exigidas: set[str]) -> list[str]:
 
 def ler_cenarios(corpo: str) -> list[list[str]]:
     """Lê as linhas da tabela: cenário, tipo, teste e resultado."""
-    linhas = ler_secao(corpo, "Cenários e testes").splitlines()
-    tabela = [[c.strip() for c in linha.strip("| ").split("|")] for linha in linhas]
-    return [celulas for celulas in tabela if TIPO.match("".join(celulas[1:2]))]
+    secao = ler_secao(corpo, "Cenários e testes")
+    linhas = [linha for linha in secao.splitlines() if linha.startswith("|")]
+    sem_titulos = linhas[2:]
+    return [[c.strip() for c in linha.split("|")[1:-1]] for linha in sem_titulos]
 
 
 def esta_aprovado(cenario: list[str]) -> bool:
-    return len(cenario) == 4 and bool(cenario[2]) and cenario[3].startswith("Aprovado")
+    if len(cenario) != 4:
+        return False
+    _, tipo, teste, resultado = cenario
+    return tipo.startswith(TIPOS) and teste != "" and resultado == "Aprovado"
 
 
 def conferir_cenarios(corpo: str) -> list[str]:
@@ -100,7 +104,7 @@ def conferir_cenarios(corpo: str) -> list[str]:
     aprovados = [cenario for cenario in cenarios if esta_aprovado(cenario)]
     ausentes = [
         f"Falta um cenário aprovado do tipo {tipo}."
-        for tipo in ("Feliz", "Bloqueado")
+        for tipo in TIPOS
         if not any(cenario[1].startswith(tipo) for cenario in aprovados)
     ]
     reprovados = [

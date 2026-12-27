@@ -180,3 +180,18 @@ def test_execucao_mais_recente_prevalece():
     }
     antiga = {**nova, "conclusion": "success", "started_at": "2026-01-01T00:00:00Z"}
     assert resumir_execucoes([nova, antiga]) == {"API": "failure"}
+
+
+@pytest.mark.parametrize(
+    "linha",
+    [
+        "| Outro | bloqueado | `t` | Falhou |",
+        "| Outro | **Bloqueado** | `t` | Falhou |",
+        "| Outro | | `t` | Falhou |",
+        "| Outro | Feliz | `t` | Aprovado, 1 falha |",
+        "| Outro | Feliz | | Aprovado |",
+    ],
+)
+def test_toda_linha_da_tabela_precisa_estar_aprovada(linha):
+    corpo = CORPO.replace("\n## Provas", f"{linha}\n\n## Provas")
+    assert conferir_com(corpo=corpo) == ['Cenário sem teste aprovado: "Outro".']
