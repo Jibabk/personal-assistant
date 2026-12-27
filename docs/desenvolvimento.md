@@ -26,8 +26,17 @@ uv run ruff check .
 uv run ruff format --check .
 ```
 
-Cada cenário da especificação é ligado ao teste com
-`@pytest.mark.cenario("nome do cenário")`, usando o nome exato.
+O primeiro comando também monta a tela quando o código dela muda. Os testes da
+tela usam um navegador e a API de verdade. Dentro de `web/`:
+
+```
+npm ci
+npx playwright install chromium
+npm test
+```
+
+Cada cenário da especificação é ligado ao teste pelo nome exato: na API, com
+`@pytest.mark.cenario("nome do cenário")`; na tela, no título do teste.
 
 ## Ciclo de uma mudança
 

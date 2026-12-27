@@ -51,7 +51,7 @@ def test_segredo_nao_aparece_em_nenhum_log(
     assert len(ler_pedidos(pasta_de_log)) == 1
     arquivos = "".join(arq.read_text("utf-8") for arq in pasta_de_log.iterdir())
     terminal = "".join(capfd.readouterr())
-    assert "Uvicorn running" in terminal
+    assert "Started server process" in terminal
     assert CHAVE_FALSA not in arquivos
     assert CHAVE_FALSA not in terminal
 

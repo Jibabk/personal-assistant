@@ -29,6 +29,9 @@ Nem todos os módulos existem ainda. Cada um chega com a sua mudança no OpenSpe
 | `docs/` | Documentação do projeto |
 | `openspec/` | Especificações e mudanças |
 
+A API entrega a tela pela mesma porta. Assim, há um só programa para iniciar e
+encerrar, e só a própria tela é aceita como origem dos pedidos.
+
 ## Regras de separação
 
 - As regras do plano não acessam banco, rede nem IA.
