@@ -18,6 +18,9 @@ Assistente de estudos local: API em Python (`api/`) e telas em React (`web/`).
 
 # Comandos
 - Especificações: openspec validate --all --strict
+- API (dentro de `api/`): uv run python -m assistente
+- Testes da API: uv run pytest
+- Estilo da API: uv run ruff check . && uv run ruff format --check .
 
 # Regras gerais
 - Perguntar antes de adicionar dependência ou mudar a estrutura do banco.

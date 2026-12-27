@@ -17,6 +17,18 @@ As skills do OpenSpec em `.claude/skills/` são pastas reais, porque atalhos do
 Git costumam falhar no Windows. O comando `openspec update` as troca por atalhos
 para `.agents/`. Atualize o OpenSpec em um PR próprio e restaure as pastas.
 
+A API usa o [uv](https://docs.astral.sh/uv/). Dentro de `api/`:
+
+```
+uv run python -m assistente
+uv run pytest
+uv run ruff check .
+uv run ruff format --check .
+```
+
+Cada cenário da especificação é ligado ao teste com
+`@pytest.mark.cenario("nome do cenário")`, usando o nome exato.
+
 ## Ciclo de uma mudança
 
 | Passo | Skill | Resultado |
