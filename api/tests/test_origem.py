@@ -54,6 +54,11 @@ def test_link_de_outro_site_pode_abrir_a_tela(endereco_da_api, pasta_de_log):
     assert "bloqueio" not in pedido
 
 
+def test_formulario_de_outro_site_nao_e_enviado_para_a_tela(endereco_da_api):
+    cabecalhos = {"Sec-Fetch-Site": "cross-site", **NAVEGACAO}
+    assert pedir(endereco_da_api, "POST", "/", cabecalhos=cabecalhos)[0] == 403
+
+
 def test_outro_site_nao_exibe_a_tela_dentro_dele(endereco_da_api):
     cabecalhos = {
         "Sec-Fetch-Site": "cross-site",
@@ -66,7 +71,12 @@ def test_outro_site_nao_exibe_a_tela_dentro_dele(endereco_da_api):
 @pytest.mark.cenario("Bloqueado: endereço de destino desconhecido")
 @pytest.mark.parametrize(
     "destino",
-    ["outro-site.example", "127.0.0.1.outro-site.example", "localhost@outro.example"],
+    [
+        "outro-site.example",
+        "127.0.0.1.outro-site.example",
+        "localhost@outro.example",
+        "localhost:1@outro.example",
+    ],
 )
 def test_destino_desconhecido_e_recusado(
     endereco_da_api, pasta_de_log, execucoes, destino

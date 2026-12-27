@@ -16,7 +16,11 @@ RECUSAS = {
 
 def destino_e_local(cabecalhos: Headers) -> bool:
     destinos = cabecalhos.getlist("host")
-    return len(destinos) == 1 and destinos[0].split(":")[0].lower() in NOMES_LOCAIS
+    if len(destinos) != 1:
+        return False
+    nome, separador, porta = destinos[0].partition(":")
+    porta_valida = porta.isdigit() if separador else True
+    return nome.lower() in NOMES_LOCAIS and porta_valida
 
 
 def abre_a_tela(scope: Scope, cabecalhos: Headers) -> bool:
