@@ -10,7 +10,7 @@
 
 ## 3. Tela
 
-- [ ] 3.1 Criar a tela com o estado da conexão e o comando único de início
+- [x] 3.1 Criar a tela com o estado da conexão e o comando único de início
 
 ## 4. Verificações
 

@@ -6,7 +6,7 @@ from fastapi import Request
 
 from assistente.aplicacao import criar_aplicacao
 from assistente.registro import configurar_log
-from assistente.servidor import criar_servidor
+from assistente.servidor import criar_servidor, reservar_porta
 
 LIMITE_PARA_INICIAR = 10
 
@@ -48,10 +48,12 @@ def endereco_da_api(pasta_de_log, execucoes):
 
     aplicacao.api_route("/executar", methods=["GET", "POST"])(executar)
     aplicacao.post("/falhar/{item}")(falhar_com_o_conteudo)
-    servidor = criar_servidor(aplicacao, porta=0)
-    processo = threading.Thread(target=servidor.run, daemon=True)
+    tomada = reservar_porta(0)
+    endereco = tomada.getsockname()
+    servidor = criar_servidor(aplicacao)
+    processo = threading.Thread(target=servidor.run, args=[[tomada]], daemon=True)
     processo.start()
     esperar_inicio(servidor, processo)
-    yield servidor.servers[0].sockets[0].getsockname()
+    yield endereco
     servidor.should_exit = True
     processo.join(timeout=LIMITE_PARA_INICIAR)

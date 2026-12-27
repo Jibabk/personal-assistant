@@ -3,19 +3,23 @@
 Assistente pessoal de estudos que organiza matérias, provas, entregas e prazos.
 Roda localmente, com API em Python e telas em React.
 
-> Projeto em construção. Por enquanto, só a API com a consulta de estado funciona.
+> Projeto em construção. Por enquanto, a tela só mostra se a API está conectada.
 
-## Como executar a API
+## Como executar
 
-Requer o [uv](https://docs.astral.sh/uv/). Ele instala o Python e as dependências.
+Requer o [uv](https://docs.astral.sh/uv/), que instala o Python e as dependências
+da API, e o [Node.js](https://nodejs.org/) 22.20 ou mais recente, para a tela.
 
 ```
 cd api
 uv run python -m assistente
 ```
 
-Abra <http://127.0.0.1:8000/estado>. A resposta esperada é `{"estado":"ok"}`.
-Para encerrar, pressione Ctrl+C.
+O navegador abre em <http://127.0.0.1:8000> e a tela mostra "API conectada". A
+primeira vez demora mais, porque baixa os pacotes e monta a tela. Para encerrar,
+pressione Ctrl+C.
+
+Se a porta 8000 estiver em uso, escolha outra com `--porta 8001`.
 
 ## O que ele faz e o que não faz
 

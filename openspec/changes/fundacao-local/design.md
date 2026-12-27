@@ -13,6 +13,10 @@ desenvolvido pela IA e pelo mantenedor, que usa Windows.
 
 - **Pastas:** `api/` para Python e `web/` para React.
 - **Ferramentas:** uv, pytest e ruff na API; Vite, Vitest e Playwright nas telas.
+- **Uma só porta:** a API entrega a tela já montada. O comando de início monta a
+  tela quando o código dela muda.
+- **Adiados para a mudança 2:** Vitest e o cliente TypeScript gerado, porque a tela
+  ainda faz uma única consulta.
 - **Acesso:** a API usa somente o endereço `127.0.0.1`.
 - **Log:** arquivo JSON fora do repositório, por 14 dias.
 - **Cenário com teste:** cada teste cita o nome do cenário, e um script compara as duas listas.
