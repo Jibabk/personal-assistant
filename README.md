@@ -3,7 +3,19 @@
 Assistente pessoal de estudos que organiza matérias, provas, entregas e prazos.
 Roda localmente, com API em Python e telas em React.
 
-> Projeto em construção. A fundação está em andamento e ainda não há nada para executar.
+> Projeto em construção. Por enquanto, só a API com a consulta de estado funciona.
+
+## Como executar a API
+
+Requer o [uv](https://docs.astral.sh/uv/). Ele instala o Python e as dependências.
+
+```
+cd api
+uv run python -m assistente
+```
+
+Abra <http://127.0.0.1:8000/estado>. A resposta esperada é `{"estado":"ok"}`.
+Para encerrar, pressione Ctrl+C.
 
 ## O que ele faz e o que não faz
 
